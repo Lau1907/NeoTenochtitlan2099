@@ -4,22 +4,24 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody2D))]
 public class CiberJaguarController : MonoBehaviour
 {
-    [Header("Movimiento")]
-    public float velocidad = 6.5f;
+    [Header("Movimiento y Doble Salto")]
+    public float velocidad = 6.8f;
     public float fuerzaSalto = 13.5f;
+    public int saltosMaximos = 2;
 
     [Header("Detección de Suelo")]
     public Transform detectorSuelo;
-    public float radioSuelo = 0.22f;
+    public float radioSuelo = 0.24f;
     public LayerMask capaSuelo;
 
     [Header("Cámara Suave")]
     public float suavizadoCamara = 8f;
-    public Vector2 offsetCamara = new Vector2(1.5f, 1.1f);
+    public Vector2 offsetCamara = new Vector2(1.8f, 1.2f);
 
     private Rigidbody2D rb;
     private float movX;
     private bool enSuelo;
+    private int saltosRestantes;
     private bool mirandoDerecha = true;
 
     private Transform modeloVisual;
@@ -30,8 +32,8 @@ public class CiberJaguarController : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        saltosRestantes = saltosMaximos;
 
-        // 1. Separar la cámara del jugador para que no brinque al voltear
         Camera cam = Camera.main;
         if (cam != null)
         {
@@ -40,7 +42,6 @@ public class CiberJaguarController : MonoBehaviour
                 camTransform.SetParent(null);
         }
 
-        // 2. Crear contenedor visual separado del collider para animar sin trabar el piso
         SpriteRenderer srOriginal = GetComponent<SpriteRenderer>();
         GameObject visualObj = new GameObject("ModeloVisual_Jaguar");
         visualObj.transform.SetParent(transform);
@@ -56,14 +57,24 @@ public class CiberJaguarController : MonoBehaviour
             srOriginal.enabled = false;
         }
 
-        // 3. Añadir aura luminosa detrás del personaje para que destaque sobre el fondo
+        // Aura energética detrás del jugador
         GameObject auraObj = new GameObject("AuraEnergia");
         auraObj.transform.SetParent(modeloVisual);
         auraObj.transform.localPosition = Vector3.zero;
-        auraObj.transform.localScale = new Vector3(1.8f, 1.8f, 1f);
+        auraObj.transform.localScale = new Vector3(1.9f, 1.9f, 1f);
         SpriteRenderer srAura = auraObj.AddComponent<SpriteRenderer>();
         srAura.sprite = CrearSpriteAura();
         srAura.sortingOrder = 9;
+
+        // Estela de movimiento (TrailRenderer)
+        TrailRenderer trail = gameObject.AddComponent<TrailRenderer>();
+        trail.time = 0.22f;
+        trail.startWidth = 0.35f;
+        trail.endWidth = 0.02f;
+        trail.material = new Material(Shader.Find("Sprites/Default"));
+        trail.startColor = new Color(0f, 1f, 0.9f, 0.45f);
+        trail.endColor = new Color(1f, 0.84f, 0.12f, 0f);
+        trail.sortingOrder = 8;
     }
 
     void Update()
@@ -81,21 +92,29 @@ public class CiberJaguarController : MonoBehaviour
         if (Mathf.Abs(movX) > 0.1f && TutorialMisionesN1.Instancia != null)
             TutorialMisionesN1.Instancia.RegistrarMovimiento();
 
-        if (movX > 0 && !mirandoDerecha) Voltear(true);
-        else if (movX < 0 && mirandoDerecha) Voltear(false);
+        if (movX > 0 && !mirandoDerecha) mirandoDerecha = true;
+        else if (movX < 0 && mirandoDerecha) mirandoDerecha = false;
 
         if (detectorSuelo != null)
+        {
             enSuelo = Physics2D.OverlapCircle(detectorSuelo.position, radioSuelo, capaSuelo);
+            if (enSuelo && rb.linearVelocity.y <= 0.1f)
+                saltosRestantes = saltosMaximos;
+        }
 
         bool presionoSalto = Keyboard.current != null &&
             (Keyboard.current.spaceKey.wasPressedThisFrame ||
              Keyboard.current.wKey.wasPressedThisFrame ||
              Keyboard.current.upArrowKey.wasPressedThisFrame);
 
-        if (presionoSalto && enSuelo)
+        if (presionoSalto && saltosRestantes > 0)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, fuerzaSalto);
+            bool esDobleSalto = !enSuelo;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, esDobleSalto ? fuerzaSalto * 0.92f : fuerzaSalto);
+            saltosRestantes--;
+
             if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.PlaySalto();
+            if (esDobleSalto) GenerarOndaDobleSalto();
 
             if (TutorialMisionesN1.Instancia != null)
                 TutorialMisionesN1.Instancia.RegistrarSalto();
@@ -118,14 +137,38 @@ public class CiberJaguarController : MonoBehaviour
     {
         if (camTransform == null) return;
         float destinoX = Mathf.Max(-2.5f, transform.position.x + offsetCamara.x);
-        float destinoY = Mathf.Max(0.5f, transform.position.y + offsetCamara.y);
+        float destinoY = Mathf.Clamp(transform.position.y + offsetCamara.y, 0.2f, 5.5f);
         Vector3 destino = new Vector3(destinoX, destinoY, -10f);
         camTransform.position = Vector3.Lerp(camTransform.position, destino, suavizadoCamara * Time.deltaTime);
     }
 
-    void Voltear(bool derecha)
+    void GenerarOndaDobleSalto()
     {
-        mirandoDerecha = derecha;
+        GameObject psObj = new GameObject("OndaDobleSalto");
+        psObj.transform.position = transform.position + new Vector3(0f, -0.45f, 0f);
+        ParticleSystem ps = psObj.AddComponent<ParticleSystem>();
+
+        var main = ps.main;
+        main.startColor = new Color(0f, 1f, 0.95f, 0.9f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.24f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5f);
+        main.startLifetime = 0.35f;
+        main.loop = false;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 0;
+        emission.SetBursts(new ParticleSystem.Burst[] { new ParticleSystem.Burst(0f, 18) });
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle;
+        shape.radius = 0.4f;
+
+        ParticleSystemRenderer psr = psObj.GetComponent<ParticleSystemRenderer>();
+        psr.material = new Material(Shader.Find("Sprites/Default"));
+        psr.sortingOrder = 14;
+
+        ps.Play();
+        Destroy(psObj, 0.8f);
     }
 
     void AnimarPersonaje()
@@ -141,14 +184,12 @@ public class CiberJaguarController : MonoBehaviour
 
         if (!enSuelo)
         {
-            // Animación en el aire (estiramiento vertical)
             scaleX = escalaBaseVisual.x * 0.88f * dirSigno;
             scaleY = escalaBaseVisual.y * 1.15f;
-            anguloZ = -dirSigno * 8f;
+            anguloZ = -dirSigno * 9f;
         }
         else if (Mathf.Abs(movX) > 0.1f)
         {
-            // Animación de carrera (rebote + inclinación hacia adelante)
             float ciclo = Mathf.Sin(timerAnim * 16f);
             scaleY = escalaBaseVisual.y + ciclo * 0.10f;
             scaleX = (escalaBaseVisual.x - ciclo * 0.06f) * dirSigno;
@@ -157,7 +198,6 @@ public class CiberJaguarController : MonoBehaviour
         }
         else
         {
-            // Animación Idle (respiración suave)
             float resp = Mathf.Sin(timerAnim * 3.5f);
             scaleY = escalaBaseVisual.y + resp * 0.05f;
             scaleX = (escalaBaseVisual.x - resp * 0.03f) * dirSigno;
@@ -183,14 +223,12 @@ public class CiberJaguarController : MonoBehaviour
             for (int x = 0; x < w; x++)
                 tex.SetPixel(x, y, transp);
 
-        // Orejas puntiagudas doradas
         for (int i = 0; i < 10; i++)
         {
             for (int x = 15; x <= 24 - i / 2; x++) tex.SetPixel(x, 44 + i, dorado);
             for (int x = 40 + i / 2; x <= 49; x++) tex.SetPixel(x, 44 + i, dorado);
         }
 
-        // Cabeza con borde dorado brillante
         for (int y = 26; y <= 45; y++)
         {
             for (int x = 14; x <= 50; x++)
@@ -200,7 +238,6 @@ public class CiberJaguarController : MonoBehaviour
             }
         }
 
-        // Visor cian brillante y ojos blancos
         for (int y = 33; y <= 38; y++)
             for (int x = 19; x <= 45; x++)
                 tex.SetPixel(x, y, cian);
@@ -211,18 +248,16 @@ public class CiberJaguarController : MonoBehaviour
             for (int x = 36; x <= 42; x++) tex.SetPixel(x, y, blanco);
         }
 
-        // Torso y piernas con armadura cian/dorada
         for (int y = 8; y <= 25; y++)
         {
             for (int x = 18; x <= 46; x++)
             {
-                if (y < 14 && x > 28 && x < 36) continue; // Separación piernas
+                if (y < 14 && x > 28 && x < 36) continue;
                 bool borde = x <= 20 || x >= 44 || y <= 10;
                 tex.SetPixel(x, y, borde ? cian : cuerpo);
             }
         }
 
-        // Núcleo dorado en el pecho
         for (int y = 17; y <= 22; y++)
             for (int x = 27; x <= 37; x++)
                 tex.SetPixel(x, y, dorado);

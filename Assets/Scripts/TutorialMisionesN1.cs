@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class TutorialMisionesN1 : MonoBehaviour
 {
@@ -10,13 +11,14 @@ public class TutorialMisionesN1 : MonoBehaviour
     public TextMeshProUGUI textoPuntaje;
 
     [Header("Objetivos del Nivel 1")]
-    public int nucleosRequeridos = 5;
+    public int nucleosRequeridos = 20;
     private int nucleosRecolectados = 0;
     private int puntaje = 0;
 
     private int pasoActual = 0;
     private float tiempoMoviendo = 0f;
     private bool terminalActivada = false;
+    private Coroutine rutinaAviso;
 
     void Awake() => Instancia = this;
 
@@ -58,7 +60,6 @@ public class TutorialMisionesN1 : MonoBehaviour
         nucleosRecolectados++;
         SumarPuntaje(puntos);
 
-        // Solo avanza a Misión 4 si ya completó las misiones 1, 2 y 3
         if (pasoActual == 3 && nucleosRecolectados >= nucleosRequeridos)
             pasoActual = 4;
 
@@ -73,7 +74,25 @@ public class TutorialMisionesN1 : MonoBehaviour
     }
 
     public bool PuedeCompletarNivel() => terminalActivada && nucleosRecolectados >= nucleosRequeridos;
+    public int ObtenerFaltantes() => Mathf.Max(0, nucleosRequeridos - nucleosRecolectados);
+    public bool TerminalSincronizada() => terminalActivada;
     public int ObtenerPuntaje() => puntaje;
+
+    public void MostrarAvisoTemporal(string mensaje, float duracion = 3.5f)
+    {
+        if (textoMision == null) return;
+        if (rutinaAviso != null) StopCoroutine(rutinaAviso);
+        rutinaAviso = StartCoroutine(RutinaAviso(mensaje, duracion));
+    }
+
+    IEnumerator RutinaAviso(string mensaje, float duracion)
+    {
+        textoMision.color = new Color(1f, 0.35f, 0.35f);
+        textoMision.text = mensaje;
+        yield return new WaitForSeconds(duracion);
+        textoMision.color = new Color(1f, 0.88f, 0.35f);
+        ActualizarUI();
+    }
 
     void ActualizarUI()
     {
@@ -85,7 +104,7 @@ public class TutorialMisionesN1 : MonoBehaviour
         switch (pasoActual)
         {
             case 0:
-                textoMision.text = "MISIÓN 1/4: Usa [A / D] o [Flechas] para explorar los Canales de Neón.";
+                textoMision.text = "MISIÓN 1/4: Usa [A / D] o [Flechas] para explorar los Canales de Neón (Doble salto: [ESPACIO x2]).";
                 break;
             case 1:
                 textoMision.text = "MISIÓN 2/4: Presiona [ESPACIO] o [W] para saltar sobre las plataformas de obsidiana.";
