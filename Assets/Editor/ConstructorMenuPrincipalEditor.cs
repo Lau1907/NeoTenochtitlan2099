@@ -96,12 +96,14 @@ public class ConstructorMenuPrincipalEditor : EditorWindow
 
         // 2. Panel Selección de Nivel
         GameObject pNiv = CrearPanel(canvasObj.transform, "PanelNiveles", new Color(0.03f, 0.04f, 0.1f, 0.96f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        CrearTMP(pNiv.transform, "TitNiv", "SELECCIÓN DE SECTOR", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 250), new Vector2(900, 80), new Color(1f, 0.84f, 0.15f));
-        Button bN1 = CrearBoton(pNiv.transform, "BtnN1", "NIVEL 1: CANALES DE NEÓN (EXPLORACIÓN)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 90), new Vector2(740, 85), new Color(0f, 0.6f, 0.55f));
+        CrearTMP(pNiv.transform, "TitNiv", "SELECCIÓN DE SECTOR", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 260), new Vector2(900, 80), new Color(1f, 0.84f, 0.15f));
+        Button bN1 = CrearBoton(pNiv.transform, "BtnN1", "NIVEL 1: CANALES DE NEÓN (EXPLORACIÓN)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 125), new Vector2(760, 80), new Color(0f, 0.6f, 0.55f));
         UnityEventTools.AddPersistentListener(bN1.onClick, mgr.CargarNivel1);
-        Button bN2 = CrearBoton(pNiv.transform, "BtnN2", "NIVEL 2: ZONA DE FUEGO (COMBATE Y JEFE)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -25), new Vector2(740, 85), new Color(0.8f, 0.3f, 0.1f));
+        Button bN2 = CrearBoton(pNiv.transform, "BtnN2", "NIVEL 2: ZONA DE FUEGO (COMBATE Y JEFE)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 15), new Vector2(760, 80), new Color(0.8f, 0.3f, 0.1f));
         UnityEventTools.AddPersistentListener(bN2.onClick, mgr.CargarNivel2);
-        Button bVolverNiv = CrearBoton(pNiv.transform, "BtnVolverNiv", "VOLVER AL MENÚ", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -180), new Vector2(380, 70), new Color(0.25f, 0.28f, 0.4f));
+        Button bN3 = CrearBoton(pNiv.transform, "BtnN3", "NIVEL 3: NÚCLEO CELESTIAL (PUZZLE LÓGICO)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -95), new Vector2(760, 80), new Color(0.15f, 0.5f, 0.85f));
+        UnityEventTools.AddPersistentListener(bN3.onClick, mgr.CargarNivel3);
+        Button bVolverNiv = CrearBoton(pNiv.transform, "BtnVolverNiv", "VOLVER AL MENÚ", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -235), new Vector2(380, 70), new Color(0.25f, 0.28f, 0.4f));
         UnityEventTools.AddPersistentListener(bVolverNiv.onClick, mgr.MostrarPanelPrincipal);
         pNiv.SetActive(false);
 
@@ -120,10 +122,10 @@ public class ConstructorMenuPrincipalEditor : EditorWindow
         mgr.sliderEfectos = sSfx;
 
         CrearTMP(pOpc.transform, "TxtCtrlBody",
-            "CONTROLES DEL CIBER-JAGUAR:\n" +
+            "CONTROLES DEL CIBER-JAGUAR Y PUZZLE:\n" +
             "• Moverse: A / D o Flechas   |   Salto y Doble Salto: Espacio / W\n" +
-            "• Interactuar: Tecla E   |   Disparo Solar (Nivel 2): F o Clic Izquierdo   |   Pausa: ESC",
-            25, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(1300, 170), new Color(0.85f, 0.92f, 1f));
+            "• Disparo Solar (Nivel 2): F o Clic Izquierdo   |   Puzzle (Nivel 3): Clic / Intercambio   |   Pausa: ESC",
+            24, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(1400, 170), new Color(0.85f, 0.92f, 1f));
 
         Button bVolverOpc = CrearBoton(pOpc.transform, "BtnVolverOpc", "GUARDAR Y VOLVER", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -210), new Vector2(400, 72), new Color(0f, 0.6f, 0.5f));
         UnityEventTools.AddPersistentListener(bVolverOpc.onClick, mgr.MostrarPanelPrincipal);
@@ -162,10 +164,11 @@ public class ConstructorMenuPrincipalEditor : EditorWindow
         {
             new EditorBuildSettingsScene("Assets/Scenes/MenuPrincipal.unity", true),
             new EditorBuildSettingsScene("Assets/Scenes/Nivel1_Exploracion.unity", true),
-            new EditorBuildSettingsScene("Assets/Scenes/Nivel2_ZonaFuego.unity", true)
+            new EditorBuildSettingsScene("Assets/Scenes/Nivel2_ZonaFuego.unity", true),
+            new EditorBuildSettingsScene("Assets/Scenes/Nivel3_PuzzleLogico.unity", true)
         };
         AssetDatabase.SaveAssets();
-        Debug.Log("¡Menú Principal construido con Splash Screen, Opciones de Audio, Progreso Guardado y Licencias!");
+        Debug.Log("¡Menú Principal construido con las 4 escenas registradas en Build Settings y Nivel 3 enlazado!");
     }
 
     static Slider CrearSlider(Transform p, string n, Vector2 pos, Vector2 size)
