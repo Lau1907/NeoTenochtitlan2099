@@ -36,18 +36,18 @@ public class ConstructorNivel2Editor : EditorWindow
 
         new GameObject("AudioManager").AddComponent<AudioSintetizador>();
 
-        // Fondo volcánico + partículas de cenizas y brasas
+        // Fondo volcánico exclusivo del Nivel 2
         GameObject fondoPadre = new GameObject("Fondo_ZonaFuego");
-        Sprite spriteBg = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FondoNeoTenochtitlan.png");
+        Sprite spriteBg = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/FondoZonaFuego.png");
         for (int i = -1; i <= 18; i++)
         {
             GameObject bg = new GameObject($"FondoFuego_{i}");
             bg.transform.SetParent(fondoPadre.transform);
-            bg.transform.position = new Vector3(i * 15f, 1.5f, 5f);
+            bg.transform.position = new Vector3(i * 15.8f, 1.5f, 5f);
             bg.transform.localScale = new Vector3(1.02f, 1.55f, 1f);
             SpriteRenderer sr = bg.AddComponent<SpriteRenderer>();
             sr.sprite = spriteBg;
-            sr.color = new Color(1f, 0.38f, 0.22f);
+            sr.color = Color.white;
             sr.sortingOrder = -10;
         }
         CrearParticulasBrasas();
@@ -88,6 +88,7 @@ public class ConstructorNivel2Editor : EditorWindow
         var pm3 = mov3.AddComponent<PlataformaMovilN1>(); pm3.desplazamiento = new Vector2(3.5f, 1.3f); pm3.velocidad = 2.7f;
 
         CrearPlataforma(mundo.transform, "F4_AltarTezcatlipoca", spObs, new Vector2(126f, 3.0f), new Vector2(18f, 1.2f), layerSuelo);
+        CrearObjN2("Checkpoint_Fuego_2", spHolo, new Vector3(117.5f, 4.3f, 0f), new Vector3(1f, 1.4f, 1f), ObjetoInteractivoN2.TipoObjetoN2.CheckpointFuego, 0);
 
         CrearLimite("Limite_Inicio", new Vector2(-8.2f, 5f), new Vector2(1f, 25f), layerSuelo);
         CrearLimite("Limite_Final", new Vector2(135.2f, 5f), new Vector2(1f, 25f), layerSuelo);
@@ -127,7 +128,7 @@ public class ConstructorNivel2Editor : EditorWindow
         CrearObjN2("CeldaSolar_1", spJade, new Vector3(22f, 2.0f, 0f), new Vector3(0.85f, 0.85f, 1f), ObjetoInteractivoN2.TipoObjetoN2.CeldaSolar, 0);
         CrearObjN2("CeldaSolar_2", spJade, new Vector3(66.5f, 2.4f, 0f), new Vector3(0.85f, 0.85f, 1f), ObjetoInteractivoN2.TipoObjetoN2.CeldaSolar, 0);
         CrearObjN2("Reparacion_Vida_1", spJade, new Vector3(81f, 3.8f, 0f), new Vector3(0.95f, 0.95f, 1f), ObjetoInteractivoN2.TipoObjetoN2.ReparacionVida, 0);
-        CrearObjN2("CeldaSolar_3", spJade, new Vector3(118f, 4.3f, 0f), new Vector3(0.85f, 0.85f, 1f), ObjetoInteractivoN2.TipoObjetoN2.CeldaSolar, 0);
+        CrearObjN2("CeldaSolar_3", spJade, new Vector3(119.5f, 4.3f, 0f), new Vector3(0.85f, 0.85f, 1f), ObjetoInteractivoN2.TipoObjetoN2.CeldaSolar, 0);
 
         // 15 Núcleos de Fuego + Portal
         Vector3[] posFuego = {

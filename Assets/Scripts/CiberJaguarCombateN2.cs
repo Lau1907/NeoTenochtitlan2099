@@ -19,6 +19,8 @@ public class CiberJaguarCombateN2 : MonoBehaviour
     public float cadenciaDisparo = 0.22f;
     private float timerDisparo = 0f;
     private bool mirandoDerecha = true;
+    private float timerRecargaPasiva = 0f;
+    public float intervaloRecargaPasiva = 2.5f;
 
     private Rigidbody2D rb;
     private SpriteRenderer[] renderers;
@@ -49,6 +51,21 @@ public class CiberJaguarCombateN2 : MonoBehaviour
 
         if (timerDisparo > 0f)
             timerDisparo -= Time.deltaTime;
+
+        // Regeneración pasiva lenta de energía solar si no está al máximo
+        if (municionActual < municionMaxima)
+        {
+            timerRecargaPasiva += Time.deltaTime;
+            if (timerRecargaPasiva >= intervaloRecargaPasiva)
+            {
+                timerRecargaPasiva = 0f;
+                RecargarMunicion(1);
+            }
+        }
+        else
+        {
+            timerRecargaPasiva = 0f;
+        }
 
         bool disparoPresionado = (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame) ||
                                  (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
