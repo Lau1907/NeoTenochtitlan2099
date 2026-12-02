@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using TMPro;
 using System.Collections;
+using UnityEngine.UI;
 
 public class Nivel2Manager : MonoBehaviour
 {
@@ -152,6 +153,11 @@ public class Nivel2Manager : MonoBehaviour
         PlayerPrefs.SetInt("Nivel2_Completado", 1);
         PlayerPrefs.SetInt("Puntaje_Nivel2", puntaje);
         PlayerPrefs.Save();
+        PlayerPrefs.SetInt("Nivel2_Completado", 1);
+        PlayerPrefs.SetInt("NivelDesbloqueado", 3);
+        if (puntaje > PlayerPrefs.GetInt("PuntajeMaximo", 0))
+            PlayerPrefs.SetInt("PuntajeMaximo", puntaje);
+        PlayerPrefs.Save();
 
         if (textoResumenFin != null)
             textoResumenFin.text = $"Núcleos de Fuego: {nucleosRecolectados}/{nucleosRequeridos}\nPuntaje Total: {puntaje} pts\nTiempo: {tiempoNivel:F1} s";
@@ -169,5 +175,49 @@ public class Nivel2Manager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void VolverAlMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MenuPrincipal");
+    }
+
+    public void CambiarVolumenMusica(float v)
+    {
+        if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.SetVolumenMusica(v);
+    }
+
+    public void CambiarVolumenEfectos(float v)
+    {
+        if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.SetVolumenEfectos(v);
+    }
+
+    [Header("Opciones en Pausa")]
+    public GameObject panelOpcionesPausa;
+    public Slider sliderMusicaPausa;
+    public Slider sliderEfectosPausa;
+
+    public void AbrirOpcionesPausa()
+    {
+        if (panelPausa != null) panelPausa.SetActive(false);
+        if (panelOpcionesPausa != null)
+        {
+            panelOpcionesPausa.SetActive(true);
+            if (sliderMusicaPausa != null) sliderMusicaPausa.value = PlayerPrefs.GetFloat("VolumenMusica", 0.35f);
+            if (sliderEfectosPausa != null) sliderEfectosPausa.value = PlayerPrefs.GetFloat("VolumenEfectos", 0.75f);
+        }
+    }
+
+    public void CerrarOpcionesPausa()
+    {
+        if (panelOpcionesPausa != null) panelOpcionesPausa.SetActive(false);
+        if (panelPausa != null) panelPausa.SetActive(true);
+    }
+
+    public void IrAlNivel3()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Nivel3_PuzzleLogico");
     }
 }

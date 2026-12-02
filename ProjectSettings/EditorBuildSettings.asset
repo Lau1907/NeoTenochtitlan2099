@@ -6,11 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MenuPrincipal.unity
+    guid: 51a0fec05973ba44c800edcff6395ce6
+  - enabled: 1
     path: Assets/Scenes/Nivel1_Exploracion.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
     path: Assets/Scenes/Nivel2_ZonaFuego.unity
     guid: 199bec1968e31994ca9082a882477ae5
+  - enabled: 1
+    path: Assets/Scenes/Nivel3_PuzzleLogico.unity
+    guid: ea97b504bffc666478d95c529f24a019
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

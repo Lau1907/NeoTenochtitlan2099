@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using TMPro;
+using UnityEngine.UI;
 
 public class Nivel1Manager : MonoBehaviour
 {
@@ -66,6 +67,12 @@ public class Nivel1Manager : MonoBehaviour
         PlayerPrefs.SetInt("NivelDesbloqueado", 2);
         PlayerPrefs.SetInt("PuntajeN1", pts);
         PlayerPrefs.Save();
+        PlayerPrefs.SetInt("Nivel1_Completado", 1);
+        if (PlayerPrefs.GetInt("NivelDesbloqueado", 1) < 2)
+            PlayerPrefs.SetInt("NivelDesbloqueado", 2);
+        if (pts > PlayerPrefs.GetInt("PuntajeMaximo", 0))
+            PlayerPrefs.SetInt("PuntajeMaximo", pts);
+        PlayerPrefs.Save();
 
         if (textoResumenFin != null)
             textoResumenFin.text = $"¡CANALES DE NEÓN SINCRONIZADOS!\nPuntaje: {pts} pts\nTiempo: {tiempoNivel:F1} s";
@@ -96,5 +103,49 @@ public class Nivel1Manager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene("MenuPrincipal");
+    }
+
+    public void IrANivel2()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Nivel2_ZonaFuego");
+    }
+
+    public void VolverAlMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MenuPrincipal");
+    }
+
+    public void CambiarVolumenMusica(float v)
+    {
+        if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.SetVolumenMusica(v);
+    }
+
+    public void CambiarVolumenEfectos(float v)
+    {
+        if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.SetVolumenEfectos(v);
+    }
+
+    [Header("Opciones en Pausa")]
+    public GameObject panelOpcionesPausa;
+    public Slider sliderMusicaPausa;
+    public Slider sliderEfectosPausa;
+
+    public void AbrirOpcionesPausa()
+    {
+        if (panelPausa != null) panelPausa.SetActive(false);
+        if (panelOpcionesPausa != null)
+        {
+            panelOpcionesPausa.SetActive(true);
+            if (sliderMusicaPausa != null) sliderMusicaPausa.value = PlayerPrefs.GetFloat("VolumenMusica", 0.35f);
+            if (sliderEfectosPausa != null) sliderEfectosPausa.value = PlayerPrefs.GetFloat("VolumenEfectos", 0.75f);
+        }
+    }
+
+    public void CerrarOpcionesPausa()
+    {
+        if (panelOpcionesPausa != null) panelOpcionesPausa.SetActive(false);
+        if (panelPausa != null) panelPausa.SetActive(true);
     }
 }
