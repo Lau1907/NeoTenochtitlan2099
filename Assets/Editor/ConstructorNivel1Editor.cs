@@ -185,30 +185,13 @@ public class ConstructorNivel1Editor : EditorWindow
 
         Sprite spJade = CargarSprite("NucleoJade.png", 64f);
         Vector3[] posJade = {
-            // Sector 1 (después del 1er holograma)
-            new Vector3(18.0f, 1.8f, 0f),
-            new Vector3(31.5f, 3.0f, 0f),
-            new Vector3(34.5f, 3.0f, 0f),
-            // Sector 2
-            new Vector3(51.5f, 5.4f, 0f),
-            new Vector3(54.5f, 5.4f, 0f),
-            new Vector3(62.5f, 4.8f, 0f),
-            new Vector3(72.5f, 2.9f, 0f),
-            new Vector3(80.5f, 2.7f, 0f),
-            // Sector 3
-            new Vector3(96.0f, 1.7f, 0f),
-            new Vector3(111.5f, 0.4f, 0f),
-            new Vector3(114.5f, 0.4f, 0f),
-            new Vector3(127.5f, 4.8f, 0f),
-            new Vector3(130.5f, 4.8f, 0f),
-            new Vector3(139.5f, 4.2f, 0f),
-            new Vector3(147.5f, 3.2f, 0f),
-            // Sector 4
-            new Vector3(163.0f, 2.2f, 0f),
-            new Vector3(171.5f, 2.4f, 0f),
-            new Vector3(182.5f, 4.6f, 0f),
-            new Vector3(201.5f, 4.2f, 0f),
-            new Vector3(204.0f, 4.2f, 0f)
+            new Vector3(18.0f, 1.8f, 0f), new Vector3(31.5f, 3.0f, 0f), new Vector3(34.5f, 3.0f, 0f),
+            new Vector3(51.5f, 5.4f, 0f), new Vector3(54.5f, 5.4f, 0f), new Vector3(62.5f, 4.8f, 0f),
+            new Vector3(72.5f, 2.9f, 0f), new Vector3(80.5f, 2.7f, 0f), new Vector3(96.0f, 1.7f, 0f),
+            new Vector3(111.5f, 0.4f, 0f), new Vector3(114.5f, 0.4f, 0f), new Vector3(127.5f, 4.8f, 0f),
+            new Vector3(130.5f, 4.8f, 0f), new Vector3(139.5f, 4.2f, 0f), new Vector3(147.5f, 3.2f, 0f),
+            new Vector3(163.0f, 2.2f, 0f), new Vector3(171.5f, 2.4f, 0f), new Vector3(182.5f, 4.6f, 0f),
+            new Vector3(201.5f, 4.2f, 0f), new Vector3(204.0f, 4.2f, 0f)
         };
         for (int i = 0; i < posJade.Length; i++)
             CrearTrigger($"NucleoJade_{i + 1}", spJade, posJade[i], new Vector3(0.95f, 0.95f, 1f),
@@ -244,41 +227,94 @@ public class ConstructorNivel1Editor : EditorWindow
             new Vector2(1, 1), new Vector2(1, 1), new Vector2(-145, -55), new Vector2(220, 62), new Color(0.12f, 0.18f, 0.30f));
         UnityEventTools.AddPersistentListener(btnPausa.onClick, nivelMgr.Pausar);
 
-        // Panel Pausa
+        // Panel Pausa (Reanudar, Reiniciar, Opciones Volumen, Menú Principal)
         GameObject pPausa = CrearPanel(canvasObj.transform, "PanelPausa", new Color(0.02f, 0.04f, 0.09f, 0.94f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        CrearTMP(pPausa.transform, "TitP", "SISTEMA EN PAUSA", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 180), new Vector2(800, 85), new Color(0f, 0.96f, 0.83f));
-        Button bRean = CrearBoton(pPausa.transform, "BtnReanudar", "REANUDAR", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(360, 70), new Color(0f, 0.65f, 0.58f));
+        CrearTMP(pPausa.transform, "TitP", "SISTEMA EN PAUSA", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 210), new Vector2(800, 85), new Color(0f, 0.96f, 0.83f));
+        Button bRean = CrearBoton(pPausa.transform, "BtnReanudar", "REANUDAR", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 85), new Vector2(360, 68), new Color(0f, 0.65f, 0.58f));
         UnityEventTools.AddPersistentListener(bRean.onClick, nivelMgr.Reanudar);
-        Button bRein = CrearBoton(pPausa.transform, "BtnReiniciar", "REINICIAR NIVEL", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(360, 70), new Color(0.18f, 0.25f, 0.38f));
+        Button bRein = CrearBoton(pPausa.transform, "BtnReiniciar", "REINICIAR NIVEL", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 5), new Vector2(360, 68), new Color(0.18f, 0.25f, 0.38f));
         UnityEventTools.AddPersistentListener(bRein.onClick, nivelMgr.ReiniciarNivel);
+        Button bOpcP = CrearBoton(pPausa.transform, "BtnOpcionesPausa", "OPCIONES (VOLUMEN)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -75), new Vector2(360, 68), new Color(0.12f, 0.45f, 0.7f));
+        UnityEventTools.AddPersistentListener(bOpcP.onClick, nivelMgr.AbrirOpcionesPausa);
+        Button bMenuP = CrearBoton(pPausa.transform, "BtnMenuPausa", "MENÚ PRINCIPAL", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -155), new Vector2(360, 68), new Color(0.45f, 0.15f, 0.2f));
+        UnityEventTools.AddPersistentListener(bMenuP.onClick, nivelMgr.VolverAlMenu);
         pPausa.SetActive(false);
+
+        // Subpanel Opciones en Pausa
+        GameObject pOpcPausa = CrearPanel(canvasObj.transform, "PanelOpcionesPausa", new Color(0.02f, 0.04f, 0.09f, 0.96f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        CrearTMP(pOpcPausa.transform, "TitOpcP", "OPCIONES DE VOLUMEN", 48, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 220), new Vector2(900, 80), new Color(0f, 0.96f, 0.83f));
+        CrearTMP(pOpcPausa.transform, "LblMusP", "MÚSICA:", 28, TextAlignmentOptions.Right, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-240, 80), new Vector2(360, 50), Color.white);
+        Slider sMusP = CrearSlider(pOpcPausa.transform, "SliderMusicaPausa", new Vector2(180, 80), new Vector2(380, 32));
+        UnityEventTools.AddPersistentListener(sMusP.onValueChanged, nivelMgr.CambiarVolumenMusica);
+        CrearTMP(pOpcPausa.transform, "LblSfxP", "EFECTOS (SFX):", 28, TextAlignmentOptions.Right, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-240, 10), new Vector2(360, 50), Color.white);
+        Slider sSfxP = CrearSlider(pOpcPausa.transform, "SliderEfectosPausa", new Vector2(180, 10), new Vector2(380, 32));
+        UnityEventTools.AddPersistentListener(sSfxP.onValueChanged, nivelMgr.CambiarVolumenEfectos);
+        Button bVolverOpcP = CrearBoton(pOpcPausa.transform, "BtnVolverOpcPausa", "VOLVER A PAUSA", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -130), new Vector2(380, 70), new Color(0f, 0.65f, 0.58f));
+        UnityEventTools.AddPersistentListener(bVolverOpcP.onClick, nivelMgr.CerrarOpcionesPausa);
+        pOpcPausa.SetActive(false);
 
         // Panel Fin Nivel
         GameObject pFin = CrearPanel(canvasObj.transform, "PanelFinNivel", new Color(0.02f, 0.06f, 0.10f, 0.95f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         CrearTMP(pFin.transform, "TitF", "NIVEL 1 COMPLETADO", 56, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(900, 85), new Color(1f, 0.84f, 0.15f));
         TextMeshProUGUI txtRes = CrearTMP(pFin.transform, "TextoResumenFin", "Puntaje: 2500", 34, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(1000, 160), Color.white);
-        Button bRep = CrearBoton(pFin.transform, "BtnRepetir", "JUGAR DE NUEVO", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -100), new Vector2(380, 72), new Color(0f, 0.68f, 0.55f));
-        UnityEventTools.AddPersistentListener(bRep.onClick, nivelMgr.ReiniciarNivel);
+        Button bSig = CrearBoton(pFin.transform, "BtnSiguienteNivel", "CONTINUAR AL NIVEL 2", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(420, 72), new Color(0f, 0.65f, 0.55f));
+        UnityEventTools.AddPersistentListener(bSig.onClick, nivelMgr.IrANivel2);
+        Button bMenuFin = CrearBoton(pFin.transform, "BtnMenuFin", "VOLVER AL MENÚ", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -180), new Vector2(380, 72), new Color(0.25f, 0.28f, 0.45f));
+        UnityEventTools.AddPersistentListener(bMenuFin.onClick, nivelMgr.VolverAlMenu);
         pFin.SetActive(false);
 
         // Panel Game Over
         GameObject pGO = CrearPanel(canvasObj.transform, "PanelGameOver", new Color(0.10f, 0.02f, 0.04f, 0.95f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         CrearTMP(pGO.transform, "TitGO", "GAME OVER", 54, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 140), new Vector2(800, 85), new Color(1f, 0.3f, 0.35f));
-        Button bReintGO = CrearBoton(pGO.transform, "BtnReintentar", "REINTENTAR", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(360, 72), new Color(0f, 0.65f, 0.58f));
+        Button bReintGO = CrearBoton(pGO.transform, "BtnReintentar", "REINTENTAR", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(360, 72), new Color(0f, 0.65f, 0.58f));
         UnityEventTools.AddPersistentListener(bReintGO.onClick, nivelMgr.ReiniciarNivel);
+        Button bMenuGO = CrearBoton(pGO.transform, "BtnMenuGO", "MENÚ PRINCIPAL", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -80), new Vector2(360, 72), new Color(0.25f, 0.28f, 0.45f));
+        UnityEventTools.AddPersistentListener(bMenuGO.onClick, nivelMgr.VolverAlMenu);
         pGO.SetActive(false);
 
         tutMgr.textoMision = txtMision;
         tutMgr.textoPuntaje = txtPuntaje;
         nivelMgr.panelPausa = pPausa;
+        nivelMgr.panelOpcionesPausa = pOpcPausa;
+        nivelMgr.sliderMusicaPausa = sMusP;
+        nivelMgr.sliderEfectosPausa = sSfxP;
         nivelMgr.panelFinNivel = pFin;
         nivelMgr.panelGameOver = pGO;
         nivelMgr.textoResumenFin = txtRes;
 
         EditorSceneManager.SaveScene(escena, "Assets/Scenes/Nivel1_Exploracion.unity");
-        EditorBuildSettings.scenes = new EditorBuildSettingsScene[] { new EditorBuildSettingsScene("Assets/Scenes/Nivel1_Exploracion.unity", true) };
         AssetDatabase.SaveAssets();
-        Debug.Log("¡Nivel 1 Épico construido (~3 min, 4 Sectores, Doble Salto, Puentes Láser, Geiseres y Checkpoints)!");
+        Debug.Log("¡Nivel 1 construido con Pausa + Opciones de Volumen + Menú Principal!");
+    }
+
+    static Slider CrearSlider(Transform p, string n, Vector2 pos, Vector2 size)
+    {
+        GameObject root = new GameObject(n);
+        root.transform.SetParent(p, false);
+        RectTransform rt = root.AddComponent<RectTransform>();
+        rt.anchoredPosition = pos; rt.sizeDelta = size;
+        Slider sl = root.AddComponent<Slider>();
+        sl.minValue = 0f; sl.maxValue = 1f; sl.value = 0.5f;
+
+        GameObject bg = new GameObject("Background");
+        bg.transform.SetParent(root.transform, false);
+        bg.AddComponent<Image>().color = new Color(0.15f, 0.2f, 0.35f);
+        RectTransform rtBg = bg.GetComponent<RectTransform>();
+        rtBg.anchorMin = Vector2.zero; rtBg.anchorMax = Vector2.one; rtBg.sizeDelta = Vector2.zero;
+
+        GameObject fillArea = new GameObject("Fill Area");
+        fillArea.transform.SetParent(root.transform, false);
+        RectTransform rtFA = fillArea.AddComponent<RectTransform>();
+        rtFA.anchorMin = Vector2.zero; rtFA.anchorMax = Vector2.one; rtFA.sizeDelta = Vector2.zero;
+
+        GameObject fill = new GameObject("Fill");
+        fill.transform.SetParent(fillArea.transform, false);
+        fill.AddComponent<Image>().color = new Color(0f, 0.9f, 0.85f);
+        RectTransform rtF = fill.GetComponent<RectTransform>();
+        rtF.sizeDelta = Vector2.zero;
+        sl.fillRect = rtF;
+
+        return sl;
     }
 
     static void CrearParticulasAmbientales()
@@ -396,6 +432,7 @@ public class ConstructorNivel1Editor : EditorWindow
             }
         return 0;
     }
+
     static void CrearLimiteInvisible(string nombre, Vector2 pos, Vector2 tam, int layer)
     {
         GameObject lim = new GameObject(nombre);
