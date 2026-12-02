@@ -26,7 +26,9 @@ public class PlataformaMovilN1 : MonoBehaviour
 
     void OnCollisionExit2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player") && gameObject.activeInHierarchy && collision.gameObject.activeInHierarchy)
+        {
             collision.transform.SetParent(null);
+        }
     }
 }
