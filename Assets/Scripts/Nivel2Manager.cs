@@ -214,4 +214,10 @@ public class Nivel2Manager : MonoBehaviour
         if (panelOpcionesPausa != null) panelOpcionesPausa.SetActive(false);
         if (panelPausa != null) panelPausa.SetActive(true);
     }
+
+    public void IrAlNivel3()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Nivel3_PuzzleLogico");
+    }
 }

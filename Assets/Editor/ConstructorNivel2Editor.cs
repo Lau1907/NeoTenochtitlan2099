@@ -197,10 +197,10 @@ public class ConstructorNivel2Editor : EditorWindow
         // Panel Nivel Completado
         GameObject pFin = CrearPanel(canvasObj.transform, "PanelFinNivel", new Color(0.08f, 0.04f, 0.02f, 0.95f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         CrearTMP(pFin.transform, "TitF", "NIVEL 2 COMPLETADO", 56, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(900, 85), new Color(1f, 0.84f, 0.15f));
-        mgr.textoResumenFin = CrearTMP(pFin.transform, "TextoResumenFin", "", 34, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(1000, 160), Color.white);
-        Button bRep = CrearBoton(pFin.transform, "BtnRepetir", "JUGAR DE NUEVO", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(380, 72), new Color(0.85f, 0.35f, 0.1f));
-        UnityEventTools.AddPersistentListener(bRep.onClick, mgr.ReiniciarNivel);
-        Button bMenuFin = CrearBoton(pFin.transform, "BtnMenuFin", "VOLVER AL MENÚ", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -180), new Vector2(380, 72), new Color(0.25f, 0.28f, 0.45f));
+        mgr.textoResumenFin = CrearTMP(pFin.transform, "TextoResumenFin", "", 34, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 55), new Vector2(1000, 160), Color.white);
+        Button bSig = CrearBoton(pFin.transform, "BtnSiguienteNivel", "IR AL NIVEL 3 (PUZZLE)", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -85), new Vector2(420, 72), new Color(0.12f, 0.52f, 0.82f));
+        UnityEventTools.AddPersistentListener(bSig.onClick, mgr.IrAlNivel3);
+        Button bMenuFin = CrearBoton(pFin.transform, "BtnMenuFin", "VOLVER AL MENÚ", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -175), new Vector2(420, 72), new Color(0.25f, 0.28f, 0.45f));
         UnityEventTools.AddPersistentListener(bMenuFin.onClick, mgr.VolverAlMenu);
         pFin.SetActive(false);
 
@@ -222,7 +222,7 @@ public class ConstructorNivel2Editor : EditorWindow
 
         EditorSceneManager.SaveScene(escena, "Assets/Scenes/Nivel2_ZonaFuego.unity");
         AssetDatabase.SaveAssets();
-        Debug.Log("¡Nivel 2 construido con Pausa + Opciones de Volumen + Menú Principal!");
+        Debug.Log("¡Nivel 2 construido con Pausa + Opciones de Volumen + Acceso a Nivel 3 + Menú Principal!");
     }
 
     static Slider CrearSlider(Transform p, string n, Vector2 pos, Vector2 size)
