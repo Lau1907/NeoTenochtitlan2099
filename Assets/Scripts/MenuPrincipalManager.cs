@@ -60,7 +60,8 @@ public class MenuPrincipalManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         int nivel = PlayerPrefs.GetInt("NivelDesbloqueado", 1);
-        if (nivel >= 2) SceneManager.LoadScene("Nivel2_ZonaFuego");
+        if (nivel >= 3) SceneManager.LoadScene("Nivel3_PuzzleLogico");
+        else if (nivel == 2) SceneManager.LoadScene("Nivel2_ZonaFuego");
         else SceneManager.LoadScene("Nivel1_Exploracion");
     }
 
@@ -74,6 +75,12 @@ public class MenuPrincipalManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene("Nivel2_ZonaFuego");
+    }
+
+    public void CargarNivel3()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Nivel3_PuzzleLogico");
     }
 
     public void CambiarMusica(float val)
