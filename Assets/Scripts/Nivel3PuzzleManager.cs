@@ -20,7 +20,7 @@ public class Nivel3PuzzleManager : MonoBehaviour
         public string concepto;
         public string relacionCausaEfecto;
         public int slotIndex;
-        public int rotacionActual;   // 0, 90, 180, 270
+        public int rotacionActual;    // 0, 90, 180, 270
         public int rotacionRequerida; // 0, 90, 180, 270
         public bool energizada;
         public bool falloConexion;
@@ -29,6 +29,7 @@ public class Nivel3PuzzleManager : MonoBehaviour
         public Image barraFlujo;
         public Image conectorEntrada;
         public Image conectorSalida;
+        public Image puenteHaciaSiguiente;
         public TextMeshProUGUI textoConcepto;
         public TextMeshProUGUI textoAngulo;
         public RectTransform rotorVisual;
@@ -91,30 +92,30 @@ public class Nivel3PuzzleManager : MonoBehaviour
 
     private readonly string[] retosEtapa =
     {
-        "Ordena y orienta las etapas para que la energía solar llegue de A a B: Captar radiación → Filtrar impurezas → Estabilizar carga → Entregar al Núcleo.",
-        "Conecta la relación causa-efecto de A a B: Detectar pico de voltaje → Activar disipador → Equilibrar fase → Alimentar salida B.",
-        "Resuelve la secuencia maestra de 6 nodos (A → B) para restablecer la red del valle sin cortes ni desvíos erróneos."
+        "Conecta el proceso de A a B: Captación Solar → Filtro de Jade → Regulador Obsidiana → Núcleo Salida B, alineando cada rotor a su ángulo objetivo.",
+        "Enlaza causa y efecto de A a B: Sensor de Pico (causa) → Disipador Térmico (efecto) → Equilibrio de Fase → Compuerta a Núcleo B.",
+        "Completa la matriz de 6 nodos (A → B) ordenando la secuencia lógica y girando cada rotor hasta encender todo el circuito."
     };
 
     private readonly string[][] pistasEtapa =
     {
         new string[]
         {
-            "Pista 1: Inicia en el primer nodo desde Punto A: la captura de luz/energía debe ir primero y alinearse a 0°.",
-            "Pista 2: El filtrado o regulación ocurre antes de estabilizar la carga hacia la salida del circuito.",
-            "Pista 3: Observa dónde se corta el color cian/dorado; la pieza siguiente o su ángulo está bloqueando el paso."
+            "Pista 1: El primer eslabón desde Punto A es 'CAPTACIÓN SOLAR'; colócalo al inicio y gíralo hasta su ángulo objetivo.",
+            "Pista 2: 'FILTRO DE JADE' precede a 'REGULADOR OBSIDIANA' antes de entregar energía en 'NÚCLEO SALIDA B'.",
+            "Pista 3: El nodo en rojo marca el punto exacto donde se rompe el flujo; revisa su posición o ángulo."
         },
         new string[]
         {
-            "Pista 1: La causa (detectar variación/pico) precede al efecto (aislar o disipar) antes de entregar al Núcleo B.",
-            "Pista 2: Si cambias el modo a INTERCAMBIAR, haz clic en dos piezas para cambiarlas de lugar.",
-            "Pista 3: Cada pieza correcta y alineada a 0° ilumina su conector para pasar energía a la siguiente."
+            "Pista 1: Primero va la causa ('SENSOR DE PICO') y luego cómo responde el sistema ('DISIPADOR TÉRMICO').",
+            "Pista 2: Usa [MODO: INTERCAMBIAR NODOS] con dos clics para cambiar fichas de lugar y [ROTAR CONECTOR] para girar su ángulo.",
+            "Pista 3: 'EQUILIBRIO DE FASE' prepara la señal antes de 'COMPUERTA A NÚCLEO B'."
         },
         new string[]
         {
-            "Pista 1: Construye el camino de izquierda a derecha / fila por fila desde Punto A hasta Punto B.",
-            "Pista 2: Comprueba tanto el orden del proceso como la orientación del conector (0°).",
-            "Pista 3: No hay límite de tiempo; tómate el tiempo necesario para deducir cada eslabón."
+            "Pista 1: Empieza asegurando 'PUERTO FUENTE A' y 'VALIDADOR CAUSA-EFECTO' en los primeros puestos.",
+            "Pista 2: 'NODO CÓDICE', 'MODULADOR QUINTO SOL' y 'AMPLIFICADOR SOLAR' enlazan hacia 'RECEPTOR PUNTO B'.",
+            "Pista 3: No hay límite de tiempo; analiza cada conexión con calma."
         }
     };
 
@@ -145,20 +146,39 @@ public class Nivel3PuzzleManager : MonoBehaviour
             else if (estadoActual == EstadoPuzzle.Pausado) Reanudar();
         }
 
-        AnimarFlujoVisual();
+        AnimarRotoresYFlujo();
     }
 
-    void AnimarFlujoVisual()
+    void AnimarRotoresYFlujo()
     {
-        if (estadoActual != EstadoPuzzle.Jugando || piezas.Count == 0) return;
+        if (piezas.Count == 0) return;
 
-        float pulso = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * 5f);
+        float pulso = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * 5.5f);
+
         for (int i = 0; i < piezas.Count; i++)
         {
             PiezaCircuitoUI p = piezas[i];
-            if (p.energizada && p.barraFlujo != null)
+
+            if (p.rotorVisual != null)
             {
-                p.barraFlujo.color = new Color(0.05f * pulso, 0.95f * pulso, 0.85f * pulso, 1f);
+                float anguloActualZ = p.rotorVisual.localEulerAngles.z;
+                float objetivoZ = -p.rotacionActual;
+                float nuevoZ = Mathf.MoveTowardsAngle(anguloActualZ, objetivoZ, Time.unscaledDeltaTime * 540f);
+                p.rotorVisual.localRotation = Quaternion.Euler(0f, 0f, nuevoZ);
+            }
+
+            if (p.energizada)
+            {
+                if (p.barraFlujo != null)
+                    p.barraFlujo.color = new Color(0.08f * pulso, 0.98f * pulso, 0.86f * pulso, 1f);
+                if (p.puenteHaciaSiguiente != null)
+                    p.puenteHaciaSiguiente.color = new Color(0.12f * pulso, 1f * pulso, 0.88f * pulso, 0.95f);
+            }
+            else if (p.puenteHaciaSiguiente != null)
+            {
+                p.puenteHaciaSiguiente.color = p.falloConexion
+                    ? new Color(0.95f, 0.25f, 0.3f, 0.55f)
+                    : new Color(0.22f, 0.32f, 0.48f, 0.45f);
             }
         }
 
@@ -166,11 +186,12 @@ public class Nivel3PuzzleManager : MonoBehaviour
         {
             float proporcion = ultimoTramoEnergizado >= 0
                 ? (float)(ultimoTramoEnergizado + 1) / piezas.Count
-                : 0.05f;
-            lineaFlujoGlobal.color = ultimoTramoEnergizado + 1 == piezas.Count
-                ? new Color(1f, 0.85f, 0.2f * pulso, 0.95f)
-                : new Color(0.1f, 0.9f * pulso, 0.85f, 0.85f);
-            lineaFlujoGlobal.fillAmount = Mathf.Lerp(lineaFlujoGlobal.fillAmount, proporcion, Time.unscaledDeltaTime * 8f);
+                : 0.04f;
+            bool completo = (ultimoTramoEnergizado + 1) == piezas.Count;
+            lineaFlujoGlobal.color = completo
+                ? new Color(1f, 0.85f, 0.2f * pulso, 0.98f)
+                : new Color(0.1f, 0.92f * pulso, 0.86f, 0.9f);
+            lineaFlujoGlobal.fillAmount = Mathf.Lerp(lineaFlujoGlobal.fillAmount, proporcion, Time.unscaledDeltaTime * 9f);
         }
     }
 
@@ -185,7 +206,7 @@ public class Nivel3PuzzleManager : MonoBehaviour
         if (textoEtapa != null) textoEtapa.text = titulosEtapa[etapaActual];
         if (textoRetoLogico != null) textoRetoLogico.text = retosEtapa[etapaActual];
         if (textoPistaActiva != null)
-            textoPistaActiva.text = "Guía: Clic rota 90° | Modo Intercambio mueve piezas | [PEDIR PISTA] da orientación lógica sin castigo.";
+            textoPistaActiva.text = "Guía: Clic rota conector | Modo Intercambio mueve nodos | [PEDIR PISTA] orienta sin penalizar.";
 
         ConstruirNodosEtapa(etapaActual);
         EvaluarCircuito(false);
@@ -207,32 +228,32 @@ public class Nivel3PuzzleManager : MonoBehaviour
         {
             nodos = new NodoDefinicion[]
             {
-                new NodoDefinicion("N2", "FILTRO DE JADE", "Purifica flujo solar", 90, 0),
-                new NodoDefinicion("N4", "NÚCLEO SALIDA B", "Entrega energía estable", 180, 0),
-                new NodoDefinicion("N1", "CAPTACIÓN SOLAR", "Recibe haz desde A", 270, 0),
-                new NodoDefinicion("N3", "REGULADOR OBSIDIANA", "Estabiliza tensión", 90, 0)
+                new NodoDefinicion("N2", "FILTRO DE JADE", "Purifica flujo solar", 0, 90),
+                new NodoDefinicion("N4", "NÚCLEO SALIDA B", "Entrega energía estable", 90, 180),
+                new NodoDefinicion("N1", "CAPTACIÓN SOLAR", "Recibe haz desde A", 270, 90),
+                new NodoDefinicion("N3", "REGULADOR OBSIDIANA", "Estabiliza tensión", 180, 270)
             };
         }
         else if (etapa == 1)
         {
             nodos = new NodoDefinicion[]
             {
-                new NodoDefinicion("N3", "EQUILIBRIO DE FASE", "Alinea onda del circuito", 180, 0),
-                new NodoDefinicion("N1", "SENSOR DE PICO", "Causa: detecta subida", 90, 0),
-                new NodoDefinicion("N4", "COMPUERTA A NÚCLEO B", "Efecto: alimenta destino", 270, 0),
-                new NodoDefinicion("N2", "DISIPADOR TÉRMICO", "Efecto: absorbe exceso", 90, 0)
+                new NodoDefinicion("N3", "EQUILIBRIO DE FASE", "Alinea onda del circuito", 0, 90),
+                new NodoDefinicion("N1", "SENSOR DE PICO", "Causa: detecta subida", 180, 0),
+                new NodoDefinicion("N4", "COMPUERTA A NÚCLEO B", "Efecto: alimenta destino", 270, 180),
+                new NodoDefinicion("N2", "DISIPADOR TÉRMICO", "Efecto: absorbe exceso", 90, 270)
             };
         }
         else
         {
             nodos = new NodoDefinicion[]
             {
-                new NodoDefinicion("N4", "MODULADOR QUINTO SOL", "Ajusta frecuencia central", 180, 0),
-                new NodoDefinicion("N1", "PUERTO FUENTE A", "Inicia flujo de red", 90, 0),
-                new NodoDefinicion("N3", "NODO CÓDICE", "Traduce señal lógica", 270, 0),
-                new NodoDefinicion("N2", "VALIDADOR CAUSA-EFECTO", "Confirma secuencia", 90, 0),
-                new NodoDefinicion("N5", "AMPLIFICADOR SOLAR", "Refuerza señal", 180, 0),
-                new NodoDefinicion("N6", "RECEPTOR PUNTO B", "Cierra circuito completo", 90, 0)
+                new NodoDefinicion("N4", "MODULADOR QUINTO SOL", "Ajusta frecuencia central", 90, 180),
+                new NodoDefinicion("N1", "PUERTO FUENTE A", "Inicia flujo de red", 270, 90),
+                new NodoDefinicion("N3", "NODO CÓDICE", "Traduce señal lógica", 0, 270),
+                new NodoDefinicion("N2", "VALIDADOR CAUSA-EFECTO", "Confirma secuencia", 180, 0),
+                new NodoDefinicion("N5", "AMPLIFICADOR SOLAR", "Refuerza señal", 0, 90),
+                new NodoDefinicion("N6", "RECEPTOR PUNTO B", "Cierra circuito completo", 90, 270)
             };
         }
 
@@ -240,8 +261,8 @@ public class Nivel3PuzzleManager : MonoBehaviour
         int filas = Mathf.CeilToInt((float)nodos.Length / cols);
         float cellW = cols == 2 ? 360f : 315f;
         float cellH = 165f;
-        float gapX = 28f;
-        float gapY = 26f;
+        float gapX = 36f;
+        float gapY = 30f;
 
         for (int i = 0; i < nodos.Length; i++)
         {
@@ -250,11 +271,26 @@ public class Nivel3PuzzleManager : MonoBehaviour
             float posX = (c - (cols - 1) / 2f) * (cellW + gapX);
             float posY = ((filas - 1) / 2f - r) * (cellH + gapY);
 
+            // Puente visual hacia el siguiente nodo en el grid
+            Image puente = null;
+            if (i < nodos.Length - 1)
+            {
+                int nextR = (i + 1) / cols;
+                int nextC = (i + 1) % cols;
+                float nextX = (nextC - (cols - 1) / 2f) * (cellW + gapX);
+                float nextY = ((filas - 1) / 2f - nextR) * (cellH + gapY);
+                float midX = (posX + nextX) * 0.5f;
+                float midY = (posY + nextY) * 0.5f;
+                bool horizontal = Mathf.Abs(nextY - posY) < 1f;
+                Vector2 tamPuente = horizontal ? new Vector2(gapX + 8f, 8f) : new Vector2(8f, gapY + 8f);
+                puente = CrearBarra(tableroContenedor, $"Puente_{i}_{i + 1}", new Vector2(midX, midY), tamPuente, new Color(0.22f, 0.32f, 0.48f, 0.45f));
+            }
+
             GameObject tarjeta = new GameObject($"Nodo_{nodos[i].id}");
             tarjeta.transform.SetParent(tableroContenedor, false);
 
             Image fondo = tarjeta.AddComponent<Image>();
-            fondo.color = new Color(0.08f, 0.13f, 0.24f, 0.94f);
+            fondo.color = new Color(0.08f, 0.14f, 0.26f, 0.92f);
 
             Button btn = tarjeta.AddComponent<Button>();
 
@@ -264,26 +300,22 @@ public class Nivel3PuzzleManager : MonoBehaviour
             rt.anchoredPosition = new Vector2(posX, posY);
             rt.sizeDelta = new Vector2(cellW, cellH);
 
-            // Conectores visuales Izquierda (entrada) y Derecha (salida)
-            Image connIn = CrearBarra(tarjeta.transform, "ConectorEntrada", new Vector2(-cellW * 0.5f + 8f, 0f), new Vector2(16f, 44f), new Color(0.35f, 0.45f, 0.6f));
-            Image connOut = CrearBarra(tarjeta.transform, "ConectorSalida", new Vector2(cellW * 0.5f - 8f, 0f), new Vector2(16f, 44f), new Color(0.35f, 0.45f, 0.6f));
+            Image connIn = CrearBarra(tarjeta.transform, "ConectorEntrada", new Vector2(-cellW * 0.5f + 8f, 0f), new Vector2(14f, 42f), new Color(0.35f, 0.45f, 0.6f));
+            Image connOut = CrearBarra(tarjeta.transform, "ConectorSalida", new Vector2(cellW * 0.5f - 8f, 0f), new Vector2(14f, 42f), new Color(0.35f, 0.45f, 0.6f));
+            Image barra = CrearBarra(tarjeta.transform, "BarraFlujo", new Vector2(0f, -cellH * 0.5f + 10f), new Vector2(cellW - 36f, 11f), new Color(0.18f, 0.24f, 0.36f));
 
-            // Barra inferior de flujo energético en la pieza
-            Image barra = CrearBarra(tarjeta.transform, "BarraFlujo", new Vector2(0f, -cellH * 0.5f + 10f), new Vector2(cellW - 36f, 12f), new Color(0.18f, 0.24f, 0.36f));
-
-            // Rotor visual de orientación
             GameObject rotorObj = new GameObject("RotorConector");
             rotorObj.transform.SetParent(tarjeta.transform, false);
             RectTransform rtRotor = rotorObj.AddComponent<RectTransform>();
             rtRotor.anchoredPosition = new Vector2(0f, -24f);
-            rtRotor.sizeDelta = new Vector2(150f, 18f);
+            rtRotor.sizeDelta = new Vector2(145f, 16f);
             rtRotor.localRotation = Quaternion.Euler(0f, 0f, -nodos[i].rotInicial);
             Image imgRotor = rotorObj.AddComponent<Image>();
-            imgRotor.color = new Color(0.2f, 0.85f, 0.95f, 0.85f);
+            imgRotor.color = new Color(0.2f, 0.88f, 0.96f, 0.9f);
 
-            TextMeshProUGUI txtConcepto = CrearTexto(tarjeta.transform, "Concepto", nodos[i].concepto, 22, new Vector2(0f, 34f), new Vector2(cellW - 44f, 42f), Color.white);
-            TextMeshProUGUI txtCausa = CrearTexto(tarjeta.transform, "CausaEfecto", nodos[i].causaEfecto, 17, new Vector2(0f, 4f), new Vector2(cellW - 44f, 32f), new Color(0.72f, 0.84f, 0.96f));
-            TextMeshProUGUI txtAng = CrearTexto(tarjeta.transform, "Angulo", $"ÁNGULO: {nodos[i].rotInicial}°", 16, new Vector2(0f, -52f), new Vector2(cellW - 44f, 26f), new Color(0.6f, 0.95f, 0.9f));
+            TextMeshProUGUI txtConcepto = CrearTexto(tarjeta.transform, "Concepto", nodos[i].concepto, 21, new Vector2(0f, 35f), new Vector2(cellW - 44f, 40f), Color.white);
+            TextMeshProUGUI txtCausa = CrearTexto(tarjeta.transform, "CausaEfecto", nodos[i].causaEfecto, 16, new Vector2(0f, 5f), new Vector2(cellW - 44f, 30f), new Color(0.75f, 0.86f, 0.98f));
+            TextMeshProUGUI txtAng = CrearTexto(tarjeta.transform, "Angulo", $"ROTOR: {nodos[i].rotInicial}° → META {nodos[i].rotRequerida}°", 15, new Vector2(0f, -52f), new Vector2(cellW - 40f, 26f), new Color(0.6f, 0.95f, 0.9f));
 
             PiezaCircuitoUI pieza = new PiezaCircuitoUI
             {
@@ -298,6 +330,7 @@ public class Nivel3PuzzleManager : MonoBehaviour
                 barraFlujo = barra,
                 conectorEntrada = connIn,
                 conectorSalida = connOut,
+                puenteHaciaSiguiente = puente,
                 textoConcepto = txtConcepto,
                 textoAngulo = txtAng,
                 rotorVisual = rtRotor
@@ -362,7 +395,7 @@ public class Nivel3PuzzleManager : MonoBehaviour
             {
                 indiceSeleccionado = index;
                 if (piezas[index].panelFondo != null)
-                    piezas[index].panelFondo.color = new Color(0.15f, 0.42f, 0.78f, 0.96f);
+                    piezas[index].panelFondo.color = new Color(0.15f, 0.45f, 0.82f, 0.96f);
                 if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.PlaySalto();
             }
             else if (indiceSeleccionado == index)
@@ -382,10 +415,8 @@ public class Nivel3PuzzleManager : MonoBehaviour
         {
             PiezaCircuitoUI p = piezas[index];
             p.rotacionActual = (p.rotacionActual + 90) % 360;
-            if (p.rotorVisual != null)
-                p.rotorVisual.localRotation = Quaternion.Euler(0f, 0f, -p.rotacionActual);
             if (p.textoAngulo != null)
-                p.textoAngulo.text = $"ÁNGULO: {p.rotacionActual}°";
+                p.textoAngulo.text = $"ROTOR: {p.rotacionActual}° → META {p.rotacionRequerida}°";
 
             movimientos++;
             EvaluarCircuito(true);
@@ -423,7 +454,7 @@ public class Nivel3PuzzleManager : MonoBehaviour
     {
         if (p.textoConcepto != null) p.textoConcepto.text = p.concepto;
         if (p.rotorVisual != null) p.rotorVisual.localRotation = Quaternion.Euler(0f, 0f, -p.rotacionActual);
-        if (p.textoAngulo != null) p.textoAngulo.text = $"ÁNGULO: {p.rotacionActual}°";
+        if (p.textoAngulo != null) p.textoAngulo.text = $"ROTOR: {p.rotacionActual}° → META {p.rotacionRequerida}°";
     }
 
     public void PedirPista()
@@ -456,11 +487,12 @@ public class Nivel3PuzzleManager : MonoBehaviour
                 nodosEnergizados++;
                 p.energizada = true;
                 p.falloConexion = false;
-                if (p.panelFondo != null) p.panelFondo.color = new Color(0.04f, 0.34f, 0.38f, 0.96f);
-                if (p.barraFlujo != null) p.barraFlujo.color = new Color(0.05f, 0.95f, 0.85f, 1f);
+                if (p.panelFondo != null) p.panelFondo.color = new Color(0.04f, 0.36f, 0.40f, 0.95f);
+                if (p.barraFlujo != null) p.barraFlujo.color = new Color(0.08f, 0.98f, 0.86f, 1f);
                 if (p.conectorEntrada != null) p.conectorEntrada.color = new Color(0.1f, 1f, 0.85f);
                 if (p.conectorSalida != null) p.conectorSalida.color = new Color(1f, 0.85f, 0.2f);
                 if (p.textoConcepto != null) p.textoConcepto.color = new Color(1f, 0.92f, 0.35f);
+                if (p.textoAngulo != null) p.textoAngulo.color = new Color(0.55f, 1f, 0.82f);
             }
             else
             {
@@ -473,15 +505,16 @@ public class Nivel3PuzzleManager : MonoBehaviour
                 p.falloConexion = (i == indiceCorte);
                 if (p.panelFondo != null)
                     p.panelFondo.color = p.falloConexion
-                        ? new Color(0.45f, 0.12f, 0.16f, 0.95f)
-                        : new Color(0.08f, 0.13f, 0.24f, 0.92f);
+                        ? new Color(0.48f, 0.12f, 0.16f, 0.95f)
+                        : new Color(0.08f, 0.14f, 0.26f, 0.90f);
                 if (p.barraFlujo != null)
                     p.barraFlujo.color = p.falloConexion
                         ? new Color(0.95f, 0.25f, 0.3f, 0.95f)
-                        : new Color(0.18f, 0.24f, 0.36f, 0.8f);
+                        : new Color(0.18f, 0.24f, 0.36f, 0.75f);
                 if (p.conectorEntrada != null) p.conectorEntrada.color = new Color(0.35f, 0.45f, 0.6f);
                 if (p.conectorSalida != null) p.conectorSalida.color = new Color(0.35f, 0.45f, 0.6f);
-                if (p.textoConcepto != null) p.textoConcepto.color = p.falloConexion ? new Color(1f, 0.72f, 0.72f) : Color.white;
+                if (p.textoConcepto != null) p.textoConcepto.color = p.falloConexion ? new Color(1f, 0.75f, 0.75f) : Color.white;
+                if (p.textoAngulo != null) p.textoAngulo.color = p.falloConexion ? new Color(1f, 0.68f, 0.68f) : new Color(0.65f, 0.85f, 0.95f);
             }
         }
 

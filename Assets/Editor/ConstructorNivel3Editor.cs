@@ -44,7 +44,7 @@ public class ConstructorNivel3Editor : EditorWindow
             bg.transform.localScale = new Vector3(1.38f, 1.52f, 1f);
             SpriteRenderer sr = bg.AddComponent<SpriteRenderer>();
             sr.sprite = spFondo;
-            sr.color = new Color(0.75f, 0.90f, 1f);
+            sr.color = new Color(0.82f, 0.92f, 1f);
             sr.sortingOrder = -10;
         }
 
@@ -62,24 +62,24 @@ public class ConstructorNivel3Editor : EditorWindow
         scaler.matchWidthOrHeight = 0.5f;
         canvasObj.AddComponent<GraphicRaycaster>();
 
-        GameObject panelBase = CrearPanel(canvasObj.transform, "PanelPuzzlePrincipal", new Color(0.02f, 0.05f, 0.12f, 0.68f),
+        GameObject panelBase = CrearPanel(canvasObj.transform, "PanelPuzzlePrincipal", new Color(0.02f, 0.05f, 0.12f, 0.45f),
             Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
 
         mgr.textoEtapa = CrearTMP(panelBase.transform, "TxtEtapa", "CIRCUITO 1/3", 34, TextAlignmentOptions.Center,
             new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(1650, 60), new Color(1f, 0.85f, 0.2f));
 
         mgr.textoRetoLogico = CrearTMP(panelBase.transform, "TxtRetoLogico", "", 23, TextAlignmentOptions.Center,
-            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -125), new Vector2(1720, 70), new Color(0.72f, 0.98f, 0.95f));
+            new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -125), new Vector2(1720, 70), new Color(0.75f, 0.98f, 0.95f));
 
         Button btnPausa = CrearBoton(panelBase.transform, "BtnPausa", "PAUSA [ESC]",
             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-145, -55), new Vector2(220, 58), new Color(0.15f, 0.24f, 0.40f));
         UnityEventTools.AddPersistentListener(btnPausa.onClick, mgr.Pausar);
 
         // Nodos visibles Punto A y Punto B + conducto de flujo
-        CrearTMP(panelBase.transform, "PuntoA_Label", "◆ PUNTO A (ORIGEN)", 24, TextAlignmentOptions.Left,
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-780, 205), new Vector2(280, 48), new Color(0.1f, 1f, 0.85f));
-        CrearTMP(panelBase.transform, "PuntoB_Label", "PUNTO B (DESTINO) ◆", 24, TextAlignmentOptions.Right,
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(780, -205), new Vector2(280, 48), new Color(1f, 0.85f, 0.2f));
+        CrearTMP(panelBase.transform, "PuntoA_Label", "◆ PUNTO A (ORIGEN)", 23, TextAlignmentOptions.Left,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-780, 205), new Vector2(300, 46), new Color(0.1f, 1f, 0.85f));
+        CrearTMP(panelBase.transform, "PuntoB_Label", "PUNTO B ◆", 23, TextAlignmentOptions.Right,
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(730, -205), new Vector2(320, 46), new Color(1f, 0.85f, 0.2f));
 
         GameObject railBg = new GameObject("ConductoBase_AB");
         railBg.transform.SetParent(panelBase.transform, false);
@@ -89,7 +89,7 @@ public class ConstructorNivel3Editor : EditorWindow
         rtRailBg.anchorMin = new Vector2(0.5f, 0.5f);
         rtRailBg.anchorMax = new Vector2(0.5f, 0.5f);
         rtRailBg.anchoredPosition = new Vector2(0f, -210f);
-        rtRailBg.sizeDelta = new Vector2(1180f, 14f);
+        rtRailBg.sizeDelta = new Vector2(1140f, 14f);
 
         GameObject railFlow = new GameObject("FlujoEnergia_AB");
         railFlow.transform.SetParent(panelBase.transform, false);
@@ -102,7 +102,7 @@ public class ConstructorNivel3Editor : EditorWindow
         rtRailFlow.anchorMin = new Vector2(0.5f, 0.5f);
         rtRailFlow.anchorMax = new Vector2(0.5f, 0.5f);
         rtRailFlow.anchoredPosition = new Vector2(0f, -210f);
-        rtRailFlow.sizeDelta = new Vector2(1180f, 14f);
+        rtRailFlow.sizeDelta = new Vector2(1140f, 14f);
         mgr.lineaFlujoGlobal = imgRailFlow;
 
         // Contenedor de piezas del circuito
@@ -112,14 +112,14 @@ public class ConstructorNivel3Editor : EditorWindow
         rtBoard.anchorMin = new Vector2(0.5f, 0.5f);
         rtBoard.anchorMax = new Vector2(0.5f, 0.5f);
         rtBoard.anchoredPosition = new Vector2(0f, 10f);
-        rtBoard.sizeDelta = new Vector2(1240f, 430f);
+        rtBoard.sizeDelta = new Vector2(1260f, 440f);
         mgr.tableroContenedor = boardObj.transform;
 
         mgr.textoDiagnosticoFlujo = CrearTMP(panelBase.transform, "TxtDiagnostico", "", 24, TextAlignmentOptions.Center,
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -252), new Vector2(1600, 48), new Color(0.45f, 1f, 0.78f));
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -252), new Vector2(1640, 48), new Color(0.45f, 1f, 0.78f));
 
         mgr.textoPistaActiva = CrearTMP(panelBase.transform, "TxtPista", "", 21, TextAlignmentOptions.Center,
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -302), new Vector2(1680, 48), new Color(1f, 0.88f, 0.45f));
+            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -302), new Vector2(1700, 48), new Color(1f, 0.88f, 0.45f));
 
         mgr.botonModo = CrearBoton(panelBase.transform, "BtnModo", "MODO: ROTAR CONECTOR (+90°)",
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-240, 62), new Vector2(410, 60), new Color(0.12f, 0.45f, 0.72f));
@@ -173,7 +173,7 @@ public class ConstructorNivel3Editor : EditorWindow
 
         EditorSceneManager.SaveScene(escena, "Assets/Scenes/Nivel3_PuzzleLogico.unity");
         AssetDatabase.SaveAssets();
-        Debug.Log("¡Nivel 3 (Puzzle A → B con Flujo Energético) construido en Assets/Scenes/Nivel3_PuzzleLogico.unity!");
+        Debug.Log("¡Nivel 3 actualizado con flujo animado, puentes entre nodos y ángulos variados!");
     }
 
     static void CrearParticulasFlujo()
