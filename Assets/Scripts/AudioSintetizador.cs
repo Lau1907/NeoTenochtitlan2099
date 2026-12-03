@@ -1,14 +1,24 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class AudioSintetizador : MonoBehaviour
 {
     public static AudioSintetizador Instancia;
+
+    [Header("Clips reales (recomendado para WebGL)")]
+    [SerializeField] private AudioClip clipMusicaFondo;
+    [SerializeField] private AudioClip clipSalto;
+    [SerializeField] private AudioClip clipPunto;
+    [SerializeField] private AudioClip clipError;
+    [SerializeField] private AudioClip clipVictoria;
 
     private AudioSource srcEfectos;
     private AudioSource srcMusica;
 
     public float volumenMusica = 0.35f;
     public float volumenEfectos = 0.75f;
+
+    private bool audioDesbloqueadoEnWeb = false;
 
     void Awake()
     {
@@ -18,25 +28,80 @@ public class AudioSintetizador : MonoBehaviour
             return;
         }
         Instancia = this;
+        DontDestroyOnLoad(gameObject);
 
+        AudioListener.volume = 1f;
         volumenMusica = PlayerPrefs.GetFloat("VolumenMusica", 0.35f);
         volumenEfectos = PlayerPrefs.GetFloat("VolumenEfectos", 0.75f);
 
         srcEfectos = gameObject.AddComponent<AudioSource>();
+        srcEfectos.playOnAwake = false;
+        srcEfectos.spatialBlend = 0f;
         srcEfectos.volume = volumenEfectos;
 
         srcMusica = gameObject.AddComponent<AudioSource>();
+        srcMusica.playOnAwake = false;
+        srcMusica.spatialBlend = 0f;
         srcMusica.loop = true;
         srcMusica.volume = volumenMusica;
-        srcMusica.clip = GenerarMusicaFondo();
-        srcMusica.Play();
+
+        if (clipMusicaFondo == null)
+        {
+            clipMusicaFondo = GenerarMusicaFondo();
+        }
+        srcMusica.clip = clipMusicaFondo;
+        IntentarReproducirMusica();
+    }
+
+    void Start()
+    {
+        IntentarReproducirMusica();
+    }
+
+    void Update()
+    {
+        bool huboInteraccion =
+            (Mouse.current != null && (Mouse.current.leftButton.wasPressedThisFrame || Mouse.current.rightButton.wasPressedThisFrame)) ||
+            (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame);
+
+        if (!audioDesbloqueadoEnWeb && huboInteraccion)
+        {
+            audioDesbloqueadoEnWeb = true;
+            AudioListener.volume = 1f;
+            IntentarReproducirMusica();
+        }
+        else if (srcMusica != null && srcMusica.clip != null && !srcMusica.isPlaying && volumenMusica > 0.001f)
+        {
+            srcMusica.Play();
+        }
+    }
+
+    void IntentarReproducirMusica()
+    {
+        if (srcMusica == null) return;
+        if (srcMusica.clip == null)
+        {
+            if (clipMusicaFondo == null) clipMusicaFondo = GenerarMusicaFondo();
+            srcMusica.clip = clipMusicaFondo;
+        }
+        srcMusica.volume = volumenMusica;
+        if (!srcMusica.isPlaying && volumenMusica > 0.001f)
+        {
+            srcMusica.Play();
+        }
     }
 
     public void SetVolumenMusica(float v)
     {
         volumenMusica = Mathf.Clamp01(v);
-        if (srcMusica != null) srcMusica.volume = volumenMusica;
+        if (srcMusica != null)
+        {
+            srcMusica.volume = volumenMusica;
+            if (volumenMusica > 0.001f && !srcMusica.isPlaying && srcMusica.clip != null)
+                srcMusica.Play();
+        }
         PlayerPrefs.SetFloat("VolumenMusica", volumenMusica);
+        PlayerPrefs.Save();
     }
 
     public void SetVolumenEfectos(float v)
@@ -44,18 +109,47 @@ public class AudioSintetizador : MonoBehaviour
         volumenEfectos = Mathf.Clamp01(v);
         if (srcEfectos != null) srcEfectos.volume = volumenEfectos;
         PlayerPrefs.SetFloat("VolumenEfectos", volumenEfectos);
+        PlayerPrefs.Save();
     }
 
-    public void PlaySalto() => TocarTono(520f, 0.11f, true);
-    public void PlayPunto() => TocarTono(880f, 0.14f, true);
-    public void PlayError() => TocarTono(190f, 0.22f, false);
-    public void PlayVictoria() => TocarTono(1040f, 0.45f, true);
+    public void PlaySalto()
+    {
+        if (clipSalto != null) ReproducirClip(clipSalto);
+        else TocarTono(520f, 0.11f, true);
+    }
+
+    public void PlayPunto()
+    {
+        if (clipPunto != null) ReproducirClip(clipPunto);
+        else TocarTono(880f, 0.14f, true);
+    }
+
+    public void PlayError()
+    {
+        if (clipError != null) ReproducirClip(clipError);
+        else TocarTono(190f, 0.22f, false);
+    }
+
+    public void PlayVictoria()
+    {
+        if (clipVictoria != null) ReproducirClip(clipVictoria);
+        else TocarTono(1040f, 0.45f, true);
+    }
+
+    void ReproducirClip(AudioClip clip)
+    {
+        if (srcEfectos == null || clip == null || volumenEfectos <= 0.01f) return;
+        AudioListener.volume = 1f;
+        srcEfectos.PlayOneShot(clip, volumenEfectos);
+    }
 
     void TocarTono(float freq, float duracion, bool ascendente)
     {
         if (srcEfectos == null || volumenEfectos <= 0.01f) return;
+        AudioListener.volume = 1f;
+
         int sampleRate = 22050;
-        int muestras = Mathf.CeilToInt(sampleRate * duracion);
+        int muestras = Mathf.Max(1, Mathf.CeilToInt(sampleRate * duracion));
         AudioClip clip = AudioClip.Create("SFX", muestras, 1, sampleRate, false);
         float[] data = new float[muestras];
         for (int i = 0; i < muestras; i++)
@@ -72,7 +166,7 @@ public class AudioSintetizador : MonoBehaviour
     AudioClip GenerarMusicaFondo()
     {
         int sampleRate = 22050;
-        float duracion = 8.0f; // Bucle de 8 segundos (escala pentatónica prehispánica + bajo synth)
+        float duracion = 8.0f;
         int muestras = Mathf.CeilToInt(sampleRate * duracion);
         AudioClip clip = AudioClip.Create("BGM_NeoTenochtitlan", muestras, 1, sampleRate, false);
         float[] data = new float[muestras];
