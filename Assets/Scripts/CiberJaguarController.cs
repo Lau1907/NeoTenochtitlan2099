@@ -23,6 +23,20 @@ public class CiberJaguarController : MonoBehaviour
     private bool enSuelo;
     private int saltosRestantes;
     private bool mirandoDerecha = true;
+    private bool accionTactilPendiente = false;
+
+    public bool AccionNivel1Presionada
+    {
+        get
+        {
+            if (accionTactilPendiente)
+            {
+                accionTactilPendiente = false;
+                return true;
+            }
+            return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+        }
+    }
 
     private Transform modeloVisual;
     private Transform camTransform;
@@ -82,7 +96,13 @@ public class CiberJaguarController : MonoBehaviour
         if (Nivel1Manager.Instancia != null && !Nivel1Manager.Instancia.EstaJugando())
             return;
 
-        movX = 0f;
+        if (ControlesMovilAuto.AccionSolicitada)
+        {
+            ControlesMovilAuto.ConsumirAccion();
+            accionTactilPendiente = true;
+        }
+
+        movX = ControlesMovilAuto.MovimientoHorizontal;
         if (Keyboard.current != null)
         {
             if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) movX = -1f;
@@ -102,10 +122,14 @@ public class CiberJaguarController : MonoBehaviour
                 saltosRestantes = saltosMaximos;
         }
 
-        bool presionoSalto = Keyboard.current != null &&
+        bool saltoTactil = ControlesMovilAuto.SaltoSolicitado;
+        if (saltoTactil)
+            ControlesMovilAuto.ConsumirSalto();
+
+        bool presionoSalto = saltoTactil || (Keyboard.current != null &&
             (Keyboard.current.spaceKey.wasPressedThisFrame ||
              Keyboard.current.wKey.wasPressedThisFrame ||
-             Keyboard.current.upArrowKey.wasPressedThisFrame);
+             Keyboard.current.upArrowKey.wasPressedThisFrame));
 
         if (presionoSalto && saltosRestantes > 0)
         {

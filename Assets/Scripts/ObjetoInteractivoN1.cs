@@ -33,6 +33,47 @@ public class ObjetoInteractivoN1 : MonoBehaviour
     private Transform anilloPortal;
     private float cooldownAvisoPortal = 0f;
 
+    void OnEnable()
+    {
+        ControlesMovilAuto.OnAccionPulsada += ManejarAccionMovil;
+    }
+
+    void OnDisable()
+    {
+        ControlesMovilAuto.OnAccionPulsada -= ManejarAccionMovil;
+    }
+
+    void ManejarAccionMovil()
+    {
+        if (activado || !jugadorCerca) return;
+        if (tipo != TipoObjeto.TerminalHolograma && tipo != TipoObjeto.InterruptorPuente) return;
+
+        ControlesMovilAuto.ConsumirAccion();
+        EjecutarInteraccion();
+    }
+
+    void EjecutarInteraccion()
+    {
+        activado = true;
+        jugadorCerca = false;
+        if (indicadorTexto != null) indicadorTexto.SetActive(false);
+        if (sr != null) sr.color = new Color(0.2f, 1f, 0.5f, 1f);
+
+        GenerarExplosionParticulas(transform.position, new Color(0f, 1f, 0.9f), 25);
+        if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.PlayPunto();
+
+        if (tipo == TipoObjeto.TerminalHolograma && TutorialMisionesN1.Instancia != null)
+            TutorialMisionesN1.Instancia.RegistrarInteraccionTerminal();
+
+        if (tipo == TipoObjeto.InterruptorPuente && objetoVinculado != null)
+        {
+            objetoVinculado.SetActive(true);
+            GenerarExplosionParticulas(objetoVinculado.transform.position, new Color(0f, 1f, 0.9f), 30);
+            if (TutorialMisionesN1.Instancia != null)
+                TutorialMisionesN1.Instancia.SumarPuntaje(150);
+        }
+    }
+
     void Start()
     {
         sr = GetComponent<SpriteRenderer>();
@@ -155,23 +196,7 @@ public class ObjetoInteractivoN1 : MonoBehaviour
 
             if (jugadorCerca && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             {
-                activado = true;
-                if (indicadorTexto != null) indicadorTexto.SetActive(false);
-                if (sr != null) sr.color = new Color(0.2f, 1f, 0.5f, 1f);
-
-                GenerarExplosionParticulas(transform.position, new Color(0f, 1f, 0.9f), 25);
-                if (AudioSintetizador.Instancia != null) AudioSintetizador.Instancia.PlayPunto();
-
-                if (tipo == TipoObjeto.TerminalHolograma && TutorialMisionesN1.Instancia != null)
-                    TutorialMisionesN1.Instancia.RegistrarInteraccionTerminal();
-
-                if (tipo == TipoObjeto.InterruptorPuente && objetoVinculado != null)
-                {
-                    objetoVinculado.SetActive(true);
-                    GenerarExplosionParticulas(objetoVinculado.transform.position, new Color(0f, 1f, 0.9f), 30);
-                    if (TutorialMisionesN1.Instancia != null)
-                        TutorialMisionesN1.Instancia.SumarPuntaje(150);
-                }
+                EjecutarInteraccion();
             }
         }
         else if (tipo == TipoObjeto.PortalMeta)

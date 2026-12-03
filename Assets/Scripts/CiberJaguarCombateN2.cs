@@ -43,11 +43,15 @@ public class CiberJaguarCombateN2 : MonoBehaviour
         if (Nivel2Manager.Instancia != null && !Nivel2Manager.Instancia.EstaJugando())
             return;
 
+        float dirEntrada = ControlesMovilAuto.MovimientoHorizontal;
         if (Keyboard.current != null)
         {
-            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) mirandoDerecha = false;
-            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) mirandoDerecha = true;
+            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) dirEntrada = -1f;
+            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) dirEntrada = 1f;
         }
+
+        if (dirEntrada < -0.01f) mirandoDerecha = false;
+        else if (dirEntrada > 0.01f) mirandoDerecha = true;
 
         if (timerDisparo > 0f)
             timerDisparo -= Time.deltaTime;
@@ -67,7 +71,12 @@ public class CiberJaguarCombateN2 : MonoBehaviour
             timerRecargaPasiva = 0f;
         }
 
-        bool disparoPresionado = (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame) ||
+        bool disparoTactil = ControlesMovilAuto.AccionSolicitada;
+        if (disparoTactil)
+            ControlesMovilAuto.ConsumirAccion();
+
+        bool disparoPresionado = disparoTactil ||
+                                 (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame) ||
                                  (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
 
         if (disparoPresionado && timerDisparo <= 0f)

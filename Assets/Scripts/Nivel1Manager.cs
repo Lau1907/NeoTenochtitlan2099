@@ -64,9 +64,7 @@ public class Nivel1Manager : MonoBehaviour
         Time.timeScale = 0f;
 
         int pts = TutorialMisionesN1.Instancia != null ? TutorialMisionesN1.Instancia.ObtenerPuntaje() : 0;
-        PlayerPrefs.SetInt("NivelDesbloqueado", 2);
         PlayerPrefs.SetInt("PuntajeN1", pts);
-        PlayerPrefs.Save();
         PlayerPrefs.SetInt("Nivel1_Completado", 1);
         if (PlayerPrefs.GetInt("NivelDesbloqueado", 1) < 2)
             PlayerPrefs.SetInt("NivelDesbloqueado", 2);
